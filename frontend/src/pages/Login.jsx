@@ -1,31 +1,70 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 
 const Login = () => {
-  const { login, user } = useAuth();
+  const { login, register, user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  // Mode state: 'signin' or 'signup'
+  const [mode, setMode] = useState('signin');
+
+  // Input states
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [role, setRole] = useState('Agent');
+
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (user) navigate('/');
-    if (searchParams.get('expired')) setError('Your session expired. Please sign in again.');
+    if (searchParams.get('expired')) {
+      toast.warning('⏰ Session expired. Please sign in again.');
+    }
   }, [user, navigate, searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    if (!email || !password) { setError('Please fill in all fields.'); return; }
-    setLoading(true);
-    const result = await login(email, password);
-    setLoading(false);
-    if (result.success) navigate('/');
-    else setError(result.error);
+
+    if (mode === 'signin') {
+      if (!email || !password) {
+        toast.error('Please fill in all fields.');
+        return;
+      }
+      setLoading(true);
+      const result = await login(email, password);
+      setLoading(false);
+
+      if (result.success) {
+        toast.success('✅ Welcome back! Redirecting to dashboard...');
+        setTimeout(() => navigate('/'), 800);
+      } else {
+        toast.error(`❌ ${result.error}`);
+      }
+
+    } else {
+      if (!name || !email || !password || !role) {
+        toast.error('Please fill in all fields.');
+        return;
+      }
+      if (password.length < 6) {
+        toast.error('Password must be at least 6 characters long.');
+        return;
+      }
+      setLoading(true);
+      const result = await register(name, email, password, role);
+      setLoading(false);
+
+      if (result.success) {
+        toast.success(`🎉 Account created! Welcome, ${name}!`);
+        setTimeout(() => navigate('/'), 800);
+      } else {
+        toast.error(`❌ ${result.error}`);
+      }
+    }
   };
 
   const quickLogins = [
@@ -74,17 +113,30 @@ const Login = () => {
       <div className="login-form-panel">
         <div style={{ maxWidth: '400px', width: '100%', margin: '0 auto' }}>
           <div className="login-form-header">
-            <h1 className="login-form-title">Welcome back</h1>
-            <p className="login-form-subtitle">Sign in to your LeadFlow CRM account</p>
+            <h1 className="login-form-title">
+              {mode === 'signin' ? 'Welcome back' : 'Create an account'}
+            </h1>
+            <p className="login-form-subtitle">
+              {mode === 'signin'
+                ? 'Sign in to your LeadFlow CRM account'
+                : 'Sign up to get started as a Manager or Agent'}
+            </p>
           </div>
 
-          {error && (
-            <div className="alert alert-error">
-              <span>⚠</span> {error}
-            </div>
-          )}
-
           <form onSubmit={handleSubmit}>
+            {mode === 'signup' && (
+              <div className="form-group">
+                <label className="form-label">Full Name</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="John Doe"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                />
+              </div>
+            )}
+
             <div className="form-group">
               <label className="form-label">Email Address</label>
               <input
@@ -102,12 +154,27 @@ const Login = () => {
               <input
                 type="password"
                 className="form-input"
-                placeholder="Enter your password"
+                placeholder={mode === 'signin' ? 'Enter your password' : 'At least 6 characters'}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 autoComplete="current-password"
               />
             </div>
+
+            {mode === 'signup' && (
+              <div className="form-group">
+                <label className="form-label">System Role Access</label>
+                <select
+                  className="form-select"
+                  value={role}
+                  onChange={e => setRole(e.target.value)}
+                >
+                  <option value="Agent">Agent (Sales Rep)</option>
+                  <option value="Manager">Manager (Lead Admin)</option>
+                  <option value="Admin">Admin (Full System Control)</option>
+                </select>
+              </div>
+            )}
 
             <button
               type="submit"
@@ -117,34 +184,73 @@ const Login = () => {
             >
               {loading ? (
                 <>
-                  <div style={{ width: '14px', height: '14px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }}></div>
-                  Signing in...
+                  <div style={{
+                    width: '14px', height: '14px',
+                    border: '2px solid rgba(255,255,255,0.3)',
+                    borderTopColor: '#fff',
+                    borderRadius: '50%',
+                    animation: 'spin 0.8s linear infinite'
+                  }}></div>
+                  Processing...
                 </>
-              ) : 'Sign In →'}
+              ) : mode === 'signin' ? 'Sign In →' : 'Register Account →'}
             </button>
           </form>
 
-          {/* Quick Login */}
-          <div className="quick-login-section">
-            <div className="quick-login-label">Demo Accounts</div>
-            <div className="quick-logins">
-              {quickLogins.map(u => (
+          {/* Toggle between Sign In / Sign Up */}
+          <div style={{ marginTop: '16px', textAlign: 'center', fontSize: '13.5px', color: 'var(--neutral-600)' }}>
+            {mode === 'signin' ? (
+              <>
+                New to LeadFlow?{' '}
                 <button
-                  key={u.email}
-                  className="quick-login-btn"
-                  onClick={() => { setEmail(u.email); setPassword('password123'); }}
+                  type="button"
+                  onClick={() => { setMode('signup'); setEmail(''); setPassword(''); setName(''); }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, color: 'var(--brand-primary)', fontSize: '13.5px', padding: '0 2px' }}
                 >
-                  <div className="quick-login-avatar" style={{ background: u.color }}>
-                    {u.name.charAt(0)}
-                  </div>
-                  <div className="quick-login-details">
-                    <div className="quick-login-name">{u.name}</div>
-                    <div className="quick-login-email">{u.role} · password123</div>
-                  </div>
+                  Sign Up
                 </button>
-              ))}
-            </div>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => { setMode('signin'); setEmail(''); setPassword(''); setName(''); }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, color: 'var(--brand-primary)', fontSize: '13.5px', padding: '0 2px' }}
+                >
+                  Sign In
+                </button>
+              </>
+            )}
           </div>
+
+          {/* Quick Login Cards — only in Sign In mode */}
+          {mode === 'signin' && (
+            <div className="quick-login-section">
+              <div className="quick-login-label">Demo Accounts</div>
+              <div className="quick-logins">
+                {quickLogins.map(u => (
+                  <button
+                    key={u.email}
+                    className="quick-login-btn"
+                    onClick={() => {
+                      setEmail(u.email);
+                      setPassword('password123');
+                      toast.info(`📋 Filled: ${u.name} (${u.role})`);
+                    }}
+                  >
+                    <div className="quick-login-avatar" style={{ background: u.color }}>
+                      {u.name.charAt(0)}
+                    </div>
+                    <div className="quick-login-details">
+                      <div className="quick-login-name">{u.name}</div>
+                      <div className="quick-login-email">{u.role} · password123</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <p style={{ marginTop: '28px', fontSize: '12px', color: 'var(--neutral-400)', textAlign: 'center' }}>
             Mini Lead Management System · Assessment Project

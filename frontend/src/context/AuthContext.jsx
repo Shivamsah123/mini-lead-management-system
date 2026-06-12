@@ -39,6 +39,20 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const register = async (name, email, password, role) => {
+    try {
+      // 1. Call backend registration endpoint
+      await api.post('/auth/register', { name, email, password, role });
+      // 2. Automatically log in the user upon successful registration
+      return await login(email, password);
+    } catch (error) {
+      return {
+        success: false,
+        error: error.response?.data?.error || 'Registration failed. Please try again.'
+      };
+    }
+  };
+
   const logout = async () => {
     try {
       // Notify backend (optional check)
@@ -62,6 +76,7 @@ export const AuthProvider = ({ children }) => {
     token,
     loading,
     login,
+    register,
     logout,
     hasRole,
   };

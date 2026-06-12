@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 
 const LeadDetails = () => {
   const { id } = useParams();
@@ -18,7 +19,6 @@ const LeadDetails = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const statuses = ['New', 'Contacted', 'Qualified', 'Lost', 'Won'];
 
@@ -60,18 +60,15 @@ const LeadDetails = () => {
     e.preventDefault();
     setSaving(true);
     setError('');
-    setSuccess('');
 
     try {
       const response = await api.put(`/leads/${id}`, { status, notes });
-      setSuccess('Lead status and notes updated successfully.');
+      toast.success('✅ Lead updated successfully!');
       setLead(response.data.lead);
-      
-      // Reload details and activity feed
       fetchLeadDetails();
     } catch (err) {
       console.error('Error updating lead status:', err);
-      setError(err.response?.data?.error || 'Failed to save changes.');
+      toast.error(`❌ ${err.response?.data?.error || 'Failed to save changes.'}`);
     } finally {
       setSaving(false);
     }
@@ -81,9 +78,10 @@ const LeadDetails = () => {
     if (window.confirm(`Are you sure you want to delete lead "${lead.name}"?`)) {
       try {
         await api.delete(`/leads/${id}`);
+        toast.success('🗑️ Lead deleted successfully.');
         navigate('/leads');
       } catch (err) {
-        setError(err.response?.data?.error || 'Failed to delete lead.');
+        toast.error(`❌ ${err.response?.data?.error || 'Failed to delete lead.'}`);
       }
     }
   };

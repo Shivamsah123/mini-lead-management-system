@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard';
 import LeadList from './pages/LeadList';
 import LeadForm from './pages/LeadForm';
 import LeadDetails from './pages/LeadDetails';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import './App.css';
 
 const pageTitles = {
@@ -95,6 +97,16 @@ function App() {
     <AuthProvider>
       <Router>
         <AppContent />
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          draggable
+          theme="light"
+        />
       </Router>
     </AuthProvider>
   );

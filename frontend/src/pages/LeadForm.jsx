@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 
 const LeadForm = () => {
   const { user } = useAuth();
@@ -122,13 +123,15 @@ const LeadForm = () => {
     try {
       if (isEditMode) {
         await api.put(`/leads/${id}`, payload);
+        toast.success('✅ Lead updated successfully!');
       } else {
         await api.post('/leads', payload);
+        toast.success('🎉 New lead created and auto-assigned!');
       }
       navigate('/leads');
     } catch (err) {
       console.error('Error saving lead:', err);
-      setError(err.response?.data?.error || 'Server error occurred while saving the lead.');
+      toast.error(`❌ ${err.response?.data?.error || 'Server error occurred while saving the lead.'}`);
     } finally {
       setLoading(false);
     }
