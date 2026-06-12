@@ -4,7 +4,7 @@ A full-stack, responsive Lead Management System designed for managers to create 
 
 ---
 
-## ⚡ Beginner-Friendly Local Setup
+## ⚡ Local Setup To Run
 Follow these steps if you want to run the project on your own computer after pulling the latest code.
 
 1. Install required tools:
