@@ -4,18 +4,36 @@ A full-stack, responsive Lead Management System designed for managers to create 
 
 ---
 
-## ⚡ Quick Start (Docker Compose)
-The quickest way to launch the entire stack (PostgreSQL database, Node Express Backend, and React Frontend) with **automatic database creation and seed injection**:
+## ⚡ Quick Start (Local Host)
+Use this option if you want to run the project directly on your machine after pulling the latest code.
 
-1. Clone or navigate to the project directory.
-2. Run the following command:
+1. Open the project folder and install dependencies:
    ```bash
-   docker-compose up --build
+   cd backend
+   npm install
+
+   cd ../frontend
+   npm install
    ```
-3. Once running:
+2. Make sure PostgreSQL is running locally and create the database used by the backend (default name: `lead_management`).
+3. Start the backend:
+   ```bash
+   cd ../backend
+   npm run dev
+   ```
+   Backend will run on: http://localhost:5000
+4. Start the frontend in a new terminal:
+   ```bash
+   cd ../frontend
+   npm run dev
+   ```
+   Frontend will run on: http://localhost:5173
+5. Open the URLs below once both are running:
    - **Frontend UI**: [http://localhost:5173](http://localhost:5173)
    - **Backend API**: [http://localhost:5000](http://localhost:5000)
    - **Interactive API Documentation (Swagger)**: [http://localhost:5000/api-docs](http://localhost:5000/api-docs)
+
+> If your local PostgreSQL uses different credentials, update the backend environment variables in `backend/.env` before starting the server.
 
 ---
 
