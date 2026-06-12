@@ -4,10 +4,13 @@ A full-stack, responsive Lead Management System designed for managers to create 
 
 ---
 
-## ⚡ Quick Start (Local Host)
-Use this option if you want to run the project directly on your machine after pulling the latest code.
+## ⚡ Beginner-Friendly Local Setup
+Follow these steps if you want to run the project on your own computer after pulling the latest code.
 
-1. Open the project folder and install dependencies:
+1. Install required tools:
+   - Node.js
+   - PostgreSQL
+2. Open a terminal and install dependencies:
    ```bash
    cd backend
    npm install
@@ -15,25 +18,30 @@ Use this option if you want to run the project directly on your machine after pu
    cd ../frontend
    npm install
    ```
-2. Make sure PostgreSQL is running locally and create the database used by the backend (default name: `lead_management`).
-3. Start the backend:
+3. Create the database and sample data:
    ```bash
    cd ../backend
-   npm run dev
+   node db/initDb.js
    ```
-   Backend will run on: http://localhost:5000
-4. Start the frontend in a new terminal:
+   This will create the `lead_management` database and insert test records.
+4. Start the backend in one terminal:
    ```bash
-   cd ../frontend
+   cd backend
    npm run dev
    ```
-   Frontend will run on: http://localhost:5173
-5. Open the URLs below once both are running:
-   - **Frontend UI**: [http://localhost:5173](http://localhost:5173)
-   - **Backend API**: [http://localhost:5000](http://localhost:5000)
-   - **Interactive API Documentation (Swagger)**: [http://localhost:5000/api-docs](http://localhost:5000/api-docs)
+   Backend will open at: http://localhost:5000
+5. Start the frontend in another terminal:
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+   Frontend will open at: http://localhost:5173
+6. Open these links in your browser:
+   - Frontend UI: http://localhost:5173
+   - Backend API: http://localhost:5000
+   - Swagger Docs: http://localhost:5000/api-docs
 
-> If your local PostgreSQL uses different credentials, update the backend environment variables in `backend/.env` before starting the server.
+> If your PostgreSQL username or password is different, update the values in `backend/.env` before running the backend.
 
 ---
 
@@ -95,18 +103,18 @@ All seeded passwords are `password123`.
 ## 🏃 Local Setup (Manual Option)
 
 ### 1. Database Setup
-Ensure PostgreSQL is running locally on your machine.
-Create a database named `lead_management`:
-```sql
-CREATE DATABASE lead_management;
-```
-Configure backend configuration environment variables in `./backend/.env` (copy from `./backend/.env.example`).
-Run the initialization script from the backend directory to compile the schema and seed mock records:
+Make sure PostgreSQL is installed and running on your machine.
+Then run this command from the backend folder:
 ```bash
 cd backend
-npm run start:db-init  # Wait, you can run: node db/initDb.js
+node db/initDb.js
 ```
-*(Or manually run the SQL files `./backend/db/schema.sql` followed by `./backend/db/seed.sql` in pgAdmin / psql).*
+This will:
+- create the `lead_management` database (if missing)
+- run the schema
+- insert sample users and leads
+
+If you want to change the database username, password, or name, update `backend/.env` first.
 
 ### 2. Run Backend
 From the `./backend` directory:
@@ -202,3 +210,15 @@ This is database-atomic; PostgreSQL locks the rows involved, ensuring that concu
 1. **Token Invalidation**: Stateless JWTs do not persist session tables on the database. Logout relies on the client discarding the token. In enterprise production environments, Redis-based token blocklists are preferred to revoke compromised tokens before expiry.
 2. **Cascading Deletion**: The `activity_logs` table has a foreign key to `leads` with `ON DELETE CASCADE`. If a manager deletes a lead, all its logs are pruned to avoid storage bloat. If historical logs must persist, a soft-delete mechanism (`is_deleted` boolean) on the leads table would be preferred.
 3. **Least-Loaded Workload Scope**: Currently, "workload" counts all leads assigned to an agent. In a production sales funnel, workload would only count active statuses (e.g. `New`, `Contacted`, `Qualified`) and ignore closed statuses (`Won`, `Lost`), as agents have already resolved those leads.
+
+---
+
+## 🧪 Demo Login Credentials
+Use these credentials to test the app after starting the backend and frontend:
+
+- **Manager**: `manager@leadsys.com` / `password123`
+- **Agent 1**: `alice@leadsys.com` / `password123`
+- **Agent 2**: `bob@leadsys.com` / `password123`
+- **Admin**: `admin@leadsys.com` / `password123`
+
+All passwords are the same for demo purposes: `password123`.
