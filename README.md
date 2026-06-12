@@ -102,44 +102,7 @@ All seeded passwords are `password123`.
 
 ---
 
-## 🏃 Local Setup (Manual Option)
 
-### 1. Database Setup
-Make sure PostgreSQL is installed and running on your machine.
-Then run this command from the backend folder:
-```bash
-cd backend
-node db/initDb.js
-```
-This will:
-- create the `lead_management` database (if missing)
-- run the schema
-- insert sample users and leads
-
-If you want to change the database username, password, or name, update `backend/.env` first.
-
-### 2. Run Backend
-From the `./backend` directory:
-```bash
-npm install
-npm run dev
-```
-
-### 3. Run Frontend
-From the `./frontend` directory:
-```bash
-npm install
-npm run dev
-```
-
-### 4. Run Backend Tests
-Ensure mock suites run cleanly:
-```bash
-cd backend
-npm run test
-```
-
----
 
 ## 📊 Database Design
 The relational layout has been normalized to the 3rd Normal Form (3NF) to support scale and avoid duplication:
