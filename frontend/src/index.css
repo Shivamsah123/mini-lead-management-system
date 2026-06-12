@@ -1,0 +1,5 @@
+/* Reset default styles in favor of App.css */
+body {
+  margin: 0;
+  padding: 0;
+}

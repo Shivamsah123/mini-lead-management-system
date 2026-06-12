@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Architecture Presentation - Lead Management System</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #111827, #030712);
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --color-primary: #8b5cf6;
+      --color-primary-light: #a78bfa;
+      --color-text-main: #f3f4f6;
+      --color-text-muted: #9ca3af;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --font-title: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--color-text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Presentation Container */
+    .presentation-container {
+      width: 90%;
+      max-width: 960px;
+      height: 600px;
+      position: relative;
+      perspective: 1500px;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 48px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scale(0.95) rotateY(15deg);
+      pointer-events: none;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) rotateY(0deg);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* Header styling */
+    .slide-header {
+      border-bottom: 2px solid rgba(139, 92, 246, 0.2);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slide-title {
+      font-family: var(--font-title);
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #c084fc, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-index {
+      font-family: var(--font-title);
+      font-weight: 600;
+      color: var(--color-primary-light);
+      background: rgba(139, 92, 246, 0.1);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    /* Content styling */
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 16px;
+      margin-top: 24px;
+      z-index: 100;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--color-text-main);
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .btn:hover {
+      background: var(--color-primary);
+      border-color: var(--color-primary-light);
+      transform: translateY(-1px);
+    }
+
+    /* Typography & lists inside slides */
+    p {
+      color: var(--color-text-muted);
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    ul {
+      list-style-type: none;
+      margin-left: 8px;
+    }
+
+    li {
+      margin-bottom: 12px;
+      position: relative;
+      padding-left: 20px;
+      font-size: 15px;
+      color: var(--color-text-main);
+    }
+
+    li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--color-primary-light);
+    }
+
+    code {
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fca5a5;
+    }
+
+    /* Title Slide Specifics */
+    .title-slide {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .main-title {
+      font-family: var(--font-title);
+      font-size: 48px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #f43f5e, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--color-text-muted);
+      max-width: 600px;
+      margin: 0 auto 30px auto;
+    }
+
+    /* Diagram placeholder styling using CSS grid/flex */
+    .diagram-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 15px;
+      gap: 12px;
+    }
+
+    .diagram-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .diagram-box.active {
+      border-color: var(--color-primary);
+      background: rgba(139, 92, 246, 0.05);
+    }
+
+    .diagram-title {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .diagram-desc {
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+
+    .diagram-arrow {
+      color: var(--color-primary-light);
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="presentation-container">
+
+    <!-- Slide 1: Cover -->
+    <div class="slide active title-slide">
+      <div></div>
+      <div>
+        <h1 class="main-title">Mini Lead Management</h1>
+        <p class="subtitle">Full-Stack Project Architecture & Design Slides</p>
+        <div style="margin-top: 20px; font-size: 14px; color: var(--color-primary-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;">
+          Node.js Express + PostgreSQL + React Client
+        </div>
+      </div>
+      <div style="font-size: 13px; color: var(--color-text-muted);">
+        Use Left/Right keyboard arrows or Click buttons to navigate
+      </div>
+    </div>
+
+    <!-- Slide 2: Folder & Components -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">1. Project Architecture</h2>
+        <span class="slide-index">Slide 2 / 8</span>
+      </div>
+      <div class="slide-content">
+        <p>The system utilizes a <strong>separated controller-service-repository</strong> design pattern for high clean-code standard and modularity:</p>
+        <div class="diagram-row" style="margin-bottom: 20px;">
+          <div class="diagram-box active">
+            <div class="diagram-title">Routes</div>
+            <div class="diagram-desc">Validates paths, mounts auth guards</div>
+          </div>
+          <div class="diagram-arrow">➔</div>
+          <div class="diagram-box active">
+            <div class="diagram-title">Controllers</div>
+            <div class="diagram-desc">Parses requests & responds JSON</div>
+          </div>
+          <div class="diagram-arrow">➔</div>
+          <div class="diagram-box active">
+            <div class="diagram-title">Services</div>
+            <div class="diagram-desc">Core assignment & external APIs</div>
+          </div>
+          <div class="diagram-arrow">➔</div>
+          <div class="diagram-box active">
+            <div class="diagram-title">DB Config</div>
+            <div class="diagram-desc">Handles connection pools</div>
+          </div>
+        </div>
+        <ul>
+          <li><strong>Routes Layer</strong>: Declares endpoints and connects JWT / RBAC role authorization checks.</li>
+          <li><strong>Controllers Layer</strong>: Manages requests, extracts payloads, and coordinates services. Runs database transaction loops.</li>
+          <li><strong>Services Layer</strong>: Houses auto-assignment workload calculations, third-party profile search lookups, and mock email alerts.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>Tech Stack: Express & React</span>
+      </div>
+    </div>
+
+    <!-- Slide 3: Database design -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">2. Relational Database Design</h2>
+        <span class="slide-index">Slide 3 / 8</span>
+      </div>
+      <div class="slide-content">
+        <p>The database is built on **PostgreSQL (v15)** and normalized into the 3rd Normal Form (3NF) to support indexes and integrity:</p>
+        <ul>
+          <li><strong><code>users</code> table</strong>: Holds identifiers, credentials, and roles (<code>Admin</code>, <code>Manager</code>, <code>Agent</code>).</li>
+          <li><strong><code>leads</code> table</strong>: Houses client entries. Includes the foreign key <code>assigned_to</code> mapping to users, and a <code>JSONB</code> field <code>enrichment_data</code> for schema-less third-party profile payloads.</li>
+          <li><strong><code>activity_logs</code> table</strong>: Tracks creations, changes, and auto-assignments. Connects to leads via <code>ON DELETE CASCADE</code>.</li>
+          <li><strong>Indexes</strong>: Appended B-Tree indexes on search-intensive fields (<code>status</code>, <code>source</code>, <code>assigned_to</code>) and lower-cased case-insensitive search queries on name/email.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>PostgreSQL Normalization</span>
+      </div>
+    </div>
+
+    <!-- Slide 4: Authentication & Security -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">3. Authentication & RBAC Flow</h2>
+        <span class="slide-index">Slide 4 / 8</span>
+      </div>
+      <div class="slide-content">
+        <p>User sessions and endpoint access controls are secured using **JWT** tokens and custom Express validation middlewares:</p>
+        <ul>
+          <li><strong>Bcrypt Password Hashing</strong>: Passwords are salted (10 rounds) and hashed prior to write. Matches compare on login.</li>
+          <li><strong>Token Verification</strong>: The <code>authMiddleware</code> reads the <code>Bearer &lt;token&gt;</code> authorization header, validates using the JWT Secret, and appends decoded payload to <code>req.user</code>.</li>
+          <li><strong>RBAC (Role-Based Access Control)</strong>: The <code>roleMiddleware([...])</code> acts as a guard. Only <code>Admin</code> and <code>Manager</code> roles can call POST/DELETE leads, while <code>Agent</code> can only modify lead status/notes on items explicitly assigned to them.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>JWT Security</span>
+      </div>
+    </div>
+
+    <!-- Slide 5: Lead Auto-Assignment Logic -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">4. Lead Auto-Assignment Logic</h2>
+        <span class="slide-index">Slide 5 / 8</span>
+      </div>
+      <div class="slide-content">
+        <p>Leads are automatically assigned to sales agents utilizing a **Least-loaded agent workload balancer**:</p>
+        <ul>
+          <li><strong>Workload Aggregation</strong>: The database aggregates the active leads count grouped by agents holding the <code>Agent</code> role.</li>
+          <li><strong>Tie-Breaker</strong>: If multiple agents share the same lowest workload count, the balancer selects the agent with the lowest User ID (acting as an even round-robin).</li>
+          <li><strong>Atomic SQL Locking</strong>: To handle scale and high concurrency (e.g. multiple managers creating leads simultaneously), the query is combined into a single atomic <code>UPDATE</code> with a nested <code>SELECT</code> subquery. This prevents double-assignment race conditions.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>Auto-Assignment Balancer</span>
+      </div>
+    </div>
+
+    <!-- Slide 6: API Enrichment & Logs -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">5. Enrichment API & Observability</h2>
+        <span class="slide-index">Slide 6 / 8</span>
+      </div>
+      <div class="slide-content">
+        <p>Integrates external utility tools and internal auditable timelines for observability:</p>
+        <ul>
+          <li><strong>Profile Enrichment</strong>: Creates a GET call to <code>https://randomuser.me/api/</code> to enrich the lead. Retrieves photos, secondary phone numbers, and cities.</li>
+          <li><strong>Error Tolerance & Timings</strong>: Employs a 5-second connection timeout abort signal. In case of timeout or offline sandbox, it fails gracefully and loads a structured local mockup fallback to ensure lead creation remains intact.</li>
+          <li><strong>Activity Logs Ledger</strong>: Captures audit timeline objects (Lead Created, Lead Assigned, Status Changed). Admins and Managers can monitor this feed on the dashboard.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>Observability & APIs</span>
+      </div>
+    </div>
+
+    <!-- Slide 7: Challenges & Solutions -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">6. Challenges Faced & Mitigations</h2>
+        <span class="slide-index">Slide 7 / 8</span>
+      </div>
+      <div class="slide-content">
+        <ul>
+          <li><strong>High Concurrency Assignments</strong>: Mitigated race conditions during concurrent updates by packaging subqueries into a single database-level atomic transaction block, avoiding heavy caching loops.</li>
+          <li><strong>Jest Network Latency</strong>: Unit tests targeting lead creation timed out due to real external API requests. Resolved by writing Jest mock modules for the enrichment and email services, rendering unit tests offline-safe and incredibly fast (under 2 seconds).</li>
+          <li><strong>Role-Scoped Timeline Audits</strong>: Agents shouldn't have access to the global audit feed `/api/logs` but need to see timelines for their own leads. Solved by mapping a lead-specific log array inside `getLeadById`, maintaining role security.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>Challenges & Resolutions</span>
+      </div>
+    </div>
+
+    <!-- Slide 8: Future Enhancements -->
+    <div class="slide">
+      <div class="slide-header">
+        <h2 class="slide-title">7. Scalability & Future Scope</h2>
+        <span class="slide-index">Slide 8 / 8</span>
+      </div>
+      <div class="slide-content">
+        <p>With more development time, the following production-grade expansions would be implemented:</p>
+        <ul>
+          <li><strong>Redis Caching</strong>: Cache the agent workload list and agent registry lookup. This reduces repetitive joins on the users/leads tables for heavy read dashboards.</li>
+          <li><strong>Background Job Queue (BullMQ)</strong>: Offload the third-party enrichment API call and email SMTP dispatch to a background worker process, keeping the main client response time under 100ms.</li>
+          <li><strong>WebSockets / SSE</strong>: Feed live activity alerts and dashboard metric increments in real-time, eliminating the need to refresh or manually click reload tables.</li>
+          <li><strong>Soft-Deletion</strong>: Support flag-based soft deleting to preserve logs history if leads are deleted.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Mini Lead Management System</span>
+        <span>Future Enhancements</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Slide Navigation Controls -->
+  <div class="controls">
+    <button class="btn" id="prevBtn">◀ Previous</button>
+    <button class="btn" id="nextBtn">Next ▶</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+
+    const showSlide = (index) => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (index + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+    };
+
+    document.getElementById('prevBtn').addEventListener('click', () => showSlide(currentSlide - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => showSlide(currentSlide + 1));
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        showSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        showSlide(currentSlide - 1);
+      }
+    });
+  </script>
+</body>
+</html>
