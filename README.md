@@ -1,6 +1,8 @@
 # Mini Lead Management System
 
-A full-stack, responsive Lead Management System designed for managers to create leads, which are automatically assigned to sales agents based on their workload.
+The Mini Lead Management System is a resilient, enterprise-grade full-stack application engineered to streamline the lead lifecycle from acquisition to conversion. Architected with strict adherence to SOLID principles and an N-Tier backend design, the platform securely delineates privileges via stateless JWT Role-Based Access Control, ensuring Managers exclusively source leads while Agents focus entirely on execution. To guarantee SLA compliance and optimal workload distribution under high concurrency, the system employs a sophisticated, lock-safe auto-assignment algorithm natively powered by PostgreSQL's transactional engine, immediately routing incoming leads to the least-utilized agent without race conditions.
+
+From a frontend perspective, the application breaks away from generic component libraries to deliver a bespoke, hyper-responsive Glassmorphism Single Page Application built on React and Vite. By prioritizing raw, parameterized SQL execution over heavy ORM abstraction, and coupling it with immediate SMTP event-driven notifications (via Nodemailer) and live Swagger API documentation, this platform acts not just as a functional CRM, but as a blueprint for highly scalable, maintainable, and secure enterprise software design.
 
 ---
 
